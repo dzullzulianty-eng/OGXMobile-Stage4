@@ -32,7 +32,7 @@ def require(condition: bool, message: str) -> None:
 agp_match = re.search(r"com\.android\.application' version '([^']+)'", ROOT_GRADLE)
 require(agp_match is not None, "Android Gradle Plugin version is missing from root build.gradle")
 agp_version = tuple(int(x) for x in (agp_match.group(1).split(".")[:2] if agp_match else ["0", "0"]))
-require(agp_version >= (9, 4), "Expected AGP 9.4.x or newer for compileSdk 37")
+require(agp_version >= (9, 4), "Expected AGP 9.4.x or newer for compileSdk 36")
 
 version_match = re.search(r"GRADLE_VERSION=\"([^\"]+)\"", GRADLEW)
 url_match = re.search(r"distributionUrl=(.+)", WRAPPER_PROPS)
@@ -51,7 +51,7 @@ if sha_match and sha_shell and sha_bat:
     require(sha_match.group(1) == sha_shell.group(1) == sha_bat.group(1), "Gradle checksum differs between launchers/properties")
 
 # Android build configuration.
-require("compileSdk 37" in APP_GRADLE, "compileSdk must be 37")
+require("compileSdk 36" in APP_GRADLE, "compileSdk must be 36")
 require("buildToolsVersion '36.0.0'" in APP_GRADLE, "Build Tools 36.0.0 must be pinned")
 require("ndkVersion '30.0.16248370'" in APP_GRADLE, "NDK r30 LTS must be pinned")
 require("version '3.22.1'" in APP_GRADLE, "CMake 3.22.1 must be pinned in externalNativeBuild")
@@ -102,7 +102,7 @@ if errors:
 print(f"ANDROID PROJECT PREFLIGHT: PASS ({checks} checks)")
 print(f" AGP: {agp_match.group(1) if agp_match else 'unknown'}")
 print(f" Gradle: {version_match.group(1) if version_match else 'unknown'}")
-print(" SDK: API 37 / Build Tools 36.0.0")
+print(" SDK: API 36 / Build Tools 36.0.0")
 print(" NDK: 30.0.16248370 / ABI: arm64-v8a")
 print(" CMake: 3.22.1")
 print(f" JNI methods: {len(java_methods)} matched")
