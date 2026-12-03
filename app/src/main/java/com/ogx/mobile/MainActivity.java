@@ -1387,7 +1387,7 @@ public class MainActivity extends Activity {
             if (animating) postInvalidateDelayed(70);
         }
 
-        private static float dpStatic(Activity context, int value) {
+        private static float dpStatic(android.content.Context context, int value) {
             return value * context.getResources().getDisplayMetrics().density;
         }
     }
