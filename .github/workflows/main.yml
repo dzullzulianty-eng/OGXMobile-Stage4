@@ -73,6 +73,27 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;30.0.16248370" \
             "cmake;3.22.1"
+      - name: Configure Vulkan shader compiler path
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "Android SDK path tidak ditemukan" >&2
+            exit 1
+          fi
+          NDK_DIR="$SDK_ROOT/ndk/30.0.16248370"
+          GLSLC_DIR="$NDK_DIR/shader-tools"
+          test -x "$GLSLC_DIR/glslc"
+          touch local.properties
+          if grep -q '^glslc\.dir=' local.properties; then
+            sed -i "s|^glslc\.dir=.*|glslc.dir=$GLSLC_DIR|" local.properties
+          else
+            printf '\nglslc.dir=%s\n' "$GLSLC_DIR" >> local.properties
+          fi
+          "$GLSLC_DIR/glslc" --version
+          echo "Configured glslc.dir=$GLSLC_DIR"
+
       - name: Set up pinned Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
