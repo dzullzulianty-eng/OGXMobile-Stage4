@@ -84,14 +84,19 @@ jobs:
           fi
           NDK_DIR="$SDK_ROOT/ndk/30.0.16248370"
           GLSLC_DIR="$NDK_DIR/shader-tools"
-          test -x "$GLSLC_DIR/glslc"
+          GLSLC_BIN="$GLSLC_DIR/linux-x86_64/glslc"
+          if [[ ! -x "$GLSLC_BIN" ]]; then
+            echo "glslc tidak ditemukan: $GLSLC_BIN" >&2
+            find "$NDK_DIR" -maxdepth 5 -type f -name glslc -print || true
+            exit 1
+          fi
           touch local.properties
           if grep -q '^glslc\.dir=' local.properties; then
             sed -i "s|^glslc\.dir=.*|glslc.dir=$GLSLC_DIR|" local.properties
           else
             printf '\nglslc.dir=%s\n' "$GLSLC_DIR" >> local.properties
           fi
-          "$GLSLC_DIR/glslc" --version
+          "$GLSLC_BIN" --version
           echo "Configured glslc.dir=$GLSLC_DIR"
 
       - name: Set up pinned Gradle
