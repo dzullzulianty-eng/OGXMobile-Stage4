@@ -442,7 +442,12 @@ int main(int argc, char** argv) {
     int pipeDescriptors[2] = {-1, -1};
     if (::pipe(pipeDescriptors) != 0) return Fail(check, "non-seekable pipe can be created for provider fallback test");
     const std::array<uint8_t, 4> pipeBytes{'I','S','O','!'};
-    (void)::write(pipeDescriptors[1], pipeBytes.data(), pipeBytes.size());
+    const ssize_t pipeWritten = ::write(pipeDescriptors[1], pipeBytes.data(), pipeBytes.size());
+    if (pipeWritten != static_cast<ssize_t>(pipeBytes.size())) {
+        ::close(pipeDescriptors[0]);
+        ::close(pipeDescriptors[1]);
+        return Fail(check, "non-seekable pipe fixture can be written");
+    }
     std::string pipeError;
     auto pipeSource = FileDescriptorImage::Create(pipeDescriptors[0], &pipeError);
     ::close(pipeDescriptors[0]);
