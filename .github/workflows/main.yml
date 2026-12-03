@@ -64,7 +64,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          set +o pipefail
+          set +o pipefail
           yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          set -o pipefail
           sdkmanager \
             "platform-tools" \
             "platforms;android-37" \
